@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART — Student Monitoring, Analysis, &amp; Result Tracking System</title>
+  <!-- Load Inter for clean UI fallback alongside Georgia, Courier New, and Helvetica -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Exact color tokens from the SMART Python Tkinter application */
+    :root {
+      --bg: #E8F1FA;
+      --card: #D5DDE2;
+      --pill: #9FC5E0;
+      --blue: #2B6CD4;
+      --navy: #0B1F7A;
+      --btn: #2F566F;
+      --stat: #F5F3F6;
+      --line: #2A2F9E;
+      --tool: #BFD0F5;
+      --tile: #FFF59A;
+      --gold: #E0A800;
+      --red: #E02020;
+      --navbg: #EAF0FB;
+      --yel: #F7C531;
+      --ol: #1F2A44;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: #111111;
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .font-georgia {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .font-helvetica {
+      font-family: Helvetica, Arial, "Inter", sans-serif;
+    }
+
+    .font-courier {
+      font-family: "Courier Prime", "Courier New", Courier, monospace;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      width: 100%;
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mobile-column {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 86px;
+    }
+
+    .auth-column {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .smart-card {
+      background-color: var(--card);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 6px 18px rgba(31, 42, 68, 0.08);
+    }
+
+    .pill-input-wrap {
+      background-color: var(--pill);
+      border-radius: 999px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      transition: box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .pill-input-wrap:focus-within {
+      box-shadow: 0 0 0 2px var(--navy);
+    }
+
+    .pill-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #1F2D3A;
+      font-family: "Courier Prime", "Courier New", monospace;
+      font-size: 14px;
+    }
+
+    .pill-input::placeholder {
+      color: #3C4C5A;
+      opacity: 1;
+    }
+
+    .smart-pill-btn {
+      background-color: var(--btn);
+      color: #0D1B26;
+      border: 1.5px solid #111111;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-family: "Courier Prime", "Courier New", monospace;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #111111;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .smart-pill-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .smart-pill-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #111111;
+    }
+
+    .go-btn {
+      background-color: #0F1B7A;
+      color: #FFFFFF;
+      border: 1.5px solid #111111;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: "Courier Prime", "Courier New", monospace;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #111111;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .go-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .go-btn:active {
+      transform: translateY(2px);
+    }
+
+    .stat-card {
+      background-color: var(--stat);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 104px;
+    }
+
+    .tool-card {
+      background-color: var(--tool);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(31, 42, 68, 0.06);
+    }
+
+    .tile-badge {
+      background-color: var(--tile);
+      border-radius: 14px;
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 0 rgba(224, 168, 0, 0.25);
+    }
+
+    .result-box {
+      background-color: var(--tool);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .num-input {
+      width: 100%;
+      max-width: 78px;
+      border: 1px solid #444444;
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px 4px;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(11, 31, 122, 0.2);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--navbg);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 6px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 -4px 16px rgba(31, 42, 68, 0.08);
+      z-index: 30;
+    }
+
+    .nav-tab {
+      border-radius: 16px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background-color: var(--tool);
+    }
+
+    /* Toast / Modal notification replacement for alert() */
+    .toast-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 90%;
+      width: 380px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(11, 31, 122, 0.18);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Custom non-blocking notification banner (no alert/confirm) -->
+  <div id="smartToast" class="toast-banner" role="alert" aria-live="polite">
+    <span id="smartToastText"></span>
+    <button type="button" onclick="hideToast()" style="background:none;border:none;font-weight:bold;cursor:pointer;font-size:15px;color:inherit;">✕</button>
+  </div>
+
+  <div id="appRoot" class="app-shell"></div>
+
+  <script>
+    // =========================================================================
+    // SMART Constants, Grading Rules, & Storage Helpers
+    // =========================================================================
+    const COLORS = {
+      BG: "#E8F1FA",
+      CARD: "#D5DDE2",
+      PILL: "#9FC5E0",
+      BLUE: "#2B6CD4",
+      NAVY: "#0B1F7A",
+      BTN: "#2F566F",
+      STAT: "#F5F3F6",
+      LINE: "#2A2F9E",
+      TOOL: "#BFD0F5",
+      TILE: "#FFF59A",
+      GOLD: "#E0A800",
+      RED: "#E02020",
+      NAVBG: "#EAF0FB",
+      YEL: "#F7C531",
+      OL: "#1F2A44"
+    };
+
+    const SUB = "COMPUTER FUNDAMENTALS AND PROGRAMMING";
+    const COMP = [
+      ["Attendance", 10],
+      ["Quiz", 10],
+      ["Seatworks / Activities", 10],
+      ["Major Exam", 30],
+      ["Projects", 40]
+    ];
+
+    const TOOLS = [
+      [
+        "calc",
+        "GRADE CALCULATOR",
+        "Enter your scores and performance and it automatically calculates your grade based on the subject grading system.",
+        "▦"
+      ],
+      [
+        "pred",
+        "GRADE PREDICTOR",
+        "Calculates the needed grade for final term based on the computed and target grade.",
+        "%"
+      ],
+      [
+        "ana",
+        "PERFORMANCE ANALYZER",
+        "Analyzes your academic performance based on computed grades for each requirement.",
+        "★"
+      ]
+    ];
+
+    const USERS_KEY = "smart_web_users_v1";
+    const GRADES_KEY = "smart_web_grades_v1";
+    const SESSION_KEY = "smart_web_session_v1";
+
+    // Application state
+    const state = {
+      mode: "login", // "login" | "signup" | "app"
+      tab: "dash",   // "dash" | "calc" | "pred" | "ana"
+      user: null,
+      data: null,
+      inlineError: "",
+      inlineSuccess: ""
+    };
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById("smartToast");
+      const txt = document.getElementById("smartToastText");
+      if (!el || !txt) return;
+      txt.textContent = message;
+      el.style.backgroundColor = isError ? "#FDECEC" : "#E6F4EA";
+      el.style.color = isError ? COLORS.RED : "#137333";
+      el.style.border = `1.5px solid ${isError ? COLORS.RED : "#1E8E3E"}`;
+      el.style.display = "flex";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      const el = document.getElementById("smartToast");
+      if (el) el.style.display = "none";
+    }
+
+    function readJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        console.error("Storage read error:", err);
+        return fallback;
+      }
+    }
+
+    function writeJsonStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.error("Storage write error:", err);
+      }
+    }
+
+    // Simple deterministic hash helper for browser localStorage auth
+    function hashPassword(password, salt) {
+      const input = `${salt}:${password}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return `${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+    }
+
+    function nowIso() {
+      return new Date().toISOString().slice(0, 19);
+    }
+
+    function registerUser(fullName, username, password) {
+      const users = readJsonStorage(USERS_KEY, {});
+      const cleanKey = username.toLowerCase();
+      if (users[cleanKey]) return false;
+      const salt = `${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
+      users[cleanKey] = {
+        full_name: fullName,
+        username: username,
+        password_hash: hashPassword(password, salt),
+        salt: salt,
+        created_at: nowIso(),
+        last_login: null
+      };
+      writeJsonStorage(USERS_KEY, users);
+      return true;
+    }
+
+    function authenticateUser(username, password) {
+      const users = readJsonStorage(USERS_KEY, {});
+      const cleanKey = username.trim().toLowerCase();
+      const rec = users[cleanKey];
+      if (!rec) return null;
+      if (rec.password_hash === hashPassword(password, rec.salt)) {
+        rec.last_login = nowIso();
+        writeJsonStorage(USERS_KEY, users);
+        return { name: rec.full_name, user: rec.username };
+      }
+      return null;
+    }
+
+    function defaultGradeData() {
+      return {
+        rows: COMP.map(() => [0, 100]),
+        target: 85,
+        wf: 50
+      };
+    }
+
+    function loadUserGrades(username) {
+      const all = readJsonStorage(GRADES_KEY, {});
+      const raw = all[username.toLowerCase()];
+      let d = raw ? JSON.parse(JSON.stringify(raw)) : defaultGradeData();
+      if (Array.isArray(d.rows) && d.rows.length === 4) {
+        const rows = d.rows;
+        d.rows = [
+          rows[0],
+          rows[1],
+          Array.isArray(rows[1]) ? [...rows[1]] : [0, 100],
+          rows[2],
+          rows[3]
+        ];
+      } else if (!Array.isArray(d.rows) || d.rows.length !== COMP.length) {
+        d.rows = COMP.map(() => [0, 100]);
+      }
+      if (typeof d.target !== "number" || Number.isNaN(d.target)) d.target = 85;
+      if (typeof d.wf !== "number" || Number.isNaN(d.wf) || d.wf <= 0 || d.wf >= 100) d.wf = 50;
+      return d;
+    }
+
+    function saveUserGrades(username, dataObj) {
+      const all = readJsonStorage(GRADES_KEY, {});
+      all[username.toLowerCase()] = dataObj;
+      writeJsonStorage(GRADES_KEY, all);
+    }
+
+    // =========================================================================
+    // Grade Calculation Formulas (Matching Python Tkinter Logic)
+    // =========================================================================
+    function pct(row) {
+      const score = Number(row[0]) || 0;
+      const total = Number(row[1]) || 0;
+      if (total <= 0) return 0;
+      return Math.min(100, (score / total) * 100);
+    }
+
+    function avg(d) {
+      return COMP.reduce((acc, [, weight], idx) => acc + pct(d.rows[idx]) * (weight / 100), 0);
+    }
+
+    function need(d) {
+      const wfRatio = d.wf / 100;
+      return (d.target - avg(d) * (1 - wfRatio)) / wfRatio;
+    }
+
+    function fmt(n) {
+      return `${Number(n).toFixed(2)}%`;
+    }
+
+    function ntxt(d) {
+      const n = need(d);
+      if (n > 100) return "> 100%";
+      if (n <= 0) return "0.00%";
+      return fmt(n);
+    }
+
+    function rem(a) {
+      if (a >= 90) return "Excellent";
+      if (a >= 85) return "Very Good";
+      if (a >= 75) return "Satisfactory";
+      return "Needs Improvement";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // SVG Illustrations (SMART Cap/Star Logo + Books, Calculator, Smiling Star)
+    // =========================================================================
+    function smartLogoSvg(includeIllustration) {
+      const illustrationPart = includeIllustration
+        ? `
+          <!-- Ground shadow oval -->
+          <ellipse cx="170" cy="244" rx="90" ry="8" fill="#D3E3F5" />
+
+          <!-- Three stacked books -->
+          <rect x="125" y="172" width="91" height="22" rx="8" fill="#9CC3EA" stroke="#1F2A44" stroke-width="2" />
+          <rect x="150" y="176" width="64" height="14" rx="4" fill="#F3F7FB" stroke="#1F2A44" stroke-width="1.4" />
+
+          <rect x="125" y="196" width="91" height="22" rx="8" fill="#4C84D6" stroke="#1F2A44" stroke-width="2" />
+          <rect x="150" y="200" width="64" height="14" rx="4" fill="#F3F7FB" stroke="#1F2A44" stroke-width="1.4" />
+
+          <rect x="125" y="220" width="91" height="22" rx="8" fill="#F29D1F" stroke="#1F2A44" stroke-width="2" />
+          <rect x="150" y="224" width="64" height="14" rx="4" fill="#F3F7FB" stroke="#1F2A44" stroke-width="1.4" />
+
+          <!-- Mini cap atop books -->
+          <polygon points="172,165 200,150 232,165 200,178" fill="#2F6FD8" stroke="#1F2A44" stroke-width="2" />
+
+          <!-- Calculator on left -->
+          <rect x="90" y="182" width="50" height="60" rx="8" fill="#3B73C6" stroke="#1F2A44" stroke-width="2" />
+          <rect x="95" y="188" width="40" height="18" rx="4" fill="#DCE9F7" stroke="#1F2A44" stroke-width="1.4" />
+          <rect x="97" y="211" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="110" y="211" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="123" y="211" width="9" height="5.5" rx="2" fill="#F7C531" stroke="#1F2A44" stroke-width="1.2" />
+
+          <rect x="97" y="218.5" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="110" y="218.5" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="123" y="218.5" width="9" height="5.5" rx="2" fill="#F7C531" stroke="#1F2A44" stroke-width="1.2" />
+
+          <rect x="97" y="226" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="110" y="226" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="123" y="226" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+
+          <rect x="97" y="233.5" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="110" y="233.5" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+          <rect x="123" y="233.5" width="9" height="5.5" rx="2" fill="#FFFFFF" stroke="#1F2A44" stroke-width="1.2" />
+
+          <!-- Smiling star on right -->
+          <polygon
+            points="228,183 236.5,199.5 254.5,202 241.5,214.5 244.5,232.5 228,224 211.5,232.5 214.5,214.5 201.5,202 219.5,199.5"
+            fill="#F7C531" stroke="#1F2A44" stroke-width="2" stroke-linejoin="round"
+          />
+          <circle cx="220.5" cy="207.5" r="1.8" fill="#1F2A44" />
+          <circle cx="235.5" cy="207.5" r="1.8" fill="#1F2A44" />
+          <path d="M 222 213 Q 228 219 234 213" fill="none" stroke="#1F2A44" stroke-width="2" stroke-linecap="round" />
+        `
+        : "";
+
+      const viewBoxH = includeIllustration ? 256 : 132;
+      const svgH = includeIllustration ? 225 : 118;
+
+      return `
+        <svg viewBox="0 22 336 ${viewBoxH}" width="310" height="${svgH}" style="max-width:100%;height:auto;display:block;margin:0 auto;" aria-hidden="true">
+          <!-- Graduation Cap Base -->
+          <polygon points="153,48 153,64 168,72 183,64 183,48" fill="#2757B5" stroke="#1F2A44" stroke-width="2" stroke-linejoin="round" />
+          <!-- Graduation Cap Top -->
+          <polygon points="138,38 168,24 200,38 168,52" fill="#2F6FD8" stroke="#1F2A44" stroke-width="2" stroke-linejoin="round" />
+          <!-- Star on Cap -->
+          <polygon
+            points="168,29 170.8,34.8 177,35.6 172.5,40 173.6,46.2 168,43.2 162.4,46.2 163.5,40 159,35.6 165.2,34.8"
+            fill="#F7C531" stroke="#1F2A44" stroke-width="1.2" stroke-linejoin="round"
+          />
+          <!-- SMART Title -->
+          <text x="168" y="102" text-anchor="middle" fill="#2B6CD4" font-family="Helvetica, Arial, sans-serif" font-size="32" font-weight="700">SMART</text>
+          <!-- Subtitle -->
+          <text x="168" y="124" text-anchor="middle" fill="#555B61" font-family="Helvetica, Arial, sans-serif" font-size="11">Student Monitoring, Analysis, &amp;</text>
+          <text x="168" y="138" text-anchor="middle" fill="#555B61" font-family="Helvetica, Arial, sans-serif" font-size="11">Result Tracking System</text>
+          ${illustrationPart}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // Render Auth Screen (Login / Sign-up)
+    // =========================================================================
+    function renderAuth() {
+      const isSignUp = state.mode === "signup";
+      const root = document.getElementById("appRoot");
+
+      root.innerHTML = `
+        <div class="auth-column">
+          <div>${smartLogoSvg(!isSignUp)}</div>
+
+          <div class="smart-card" style="margin-top:10px;">
+            <div class="font-georgia" style="text-align:center;color:${COLORS.NAVY};font-size:18px;font-weight:700;font-style:italic;margin-bottom:6px;">
+              ${isSignUp ? "CREATE ACCOUNT" : "WELCOME BACK!"}
+            </div>
+            <div class="font-georgia" style="text-align:center;color:#111111;font-size:13px;line-height:1.4;margin-bottom:14px;">
+              ${isSignUp ? "Fill in the details below to join." : "Please enter your username<br/>and password to proceed."}
+            </div>
+
+            <form id="authForm" novalidate style="display:flex;flex-direction:column;gap:10px;">
+              ${
+                isSignUp
+                  ? `
+                <div class="pill-input-wrap">
+                  <input id="inp_name" type="text" class="pill-input" placeholder="FULL NAME" autocomplete="name" />
+                </div>
+              `
+                  : ""
+              }
+
+              <div class="pill-input-wrap">
+                <input id="inp_user" type="text" class="pill-input" placeholder="USERNAME" autocomplete="username" />
+              </div>
+
+              <div class="pill-input-wrap">
+                <input id="inp_pw" type="password" class="pill-input" placeholder="PASSWORD" autocomplete="${isSignUp ? "new-password" : "current-password"}" />
+              </div>
+
+              ${
+                isSignUp
+                  ? `
+                <div class="pill-input-wrap">
+                  <input id="inp_pw2" type="password" class="pill-input" placeholder="CONFIRM PASSWORD" autocomplete="new-password" />
+                </div>
+              `
+                  : ""
+              }
+
+              <div id="authMsg" style="min-height:18px;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;font-weight:600;color:${state.inlineError ? COLORS.RED : "#137333"};">
+                ${escapeHtml(state.inlineError || state.inlineSuccess || "")}
+              </div>
+
+              <button type="submit" class="smart-pill-btn" style="width:100%;margin-top:4px;">
+                ${isSignUp ? "SIGN UP" : "LOG IN"}
+              </button>
+            </form>
+
+            <div class="font-georgia" style="text-align:center;font-size:12.5px;margin-top:14px;color:#111111;">
+              ${isSignUp ? "Already have an account?" : "Don’t have an account?"}
+              <button type="button" id="toggleAuthMode" style="background:none;border:none;color:#1F5FBF;font-family:Georgia,serif;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0 2px;">
+                ${isSignUp ? "Log in." : "Sign up here."}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("toggleAuthMode").addEventListener("click", () => {
+        state.mode = isSignUp ? "login" : "signup";
+        state.inlineError = "";
+        state.inlineSuccess = "";
+        render();
+      });
+
+      document.getElementById("authForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.inlineError = "";
+        state.inlineSuccess = "";
+
+        const rawName = isSignUp ? (document.getElementById("inp_name")?.value || "") : "";
+        const rawUser = document.getElementById("inp_user")?.value || "";
+        const rawPw = document.getElementById("inp_pw")?.value || "";
+        const rawPw2 = isSignUp ? (document.getElementById("inp_pw2")?.value || "") : "";
+
+        const name = rawName.trim();
+        const user = rawUser.trim();
+
+        const setErr = (msg) => {
+          state.inlineError = msg;
+          const msgEl = document.getElementById("authMsg");
+          if (msgEl) {
+            msgEl.style.color = COLORS.RED;
+            msgEl.textContent = msg;
+          }
+          showToast(msg, true);
+        };
+
+        if (!isSignUp) {
+          if (!user || !rawPw) {
+            return setErr("Please enter your username and password.");
+          }
+          const authed = authenticateUser(user, rawPw);
+          if (authed) {
+            state.user = authed;
+            state.data = loadUserGrades(authed.user);
+            state.mode = "app";
+            state.tab = "dash";
+            writeJsonStorage(SESSION_KEY, authed);
+            render();
+          } else {
+            return setErr("Incorrect username or password.");
+          }
+          return;
+        }
+
+        // Sign-up validation rules matching the Tkinter script
+        let err = "";
+        if (!name || !user || !rawPw || !rawPw2) {
+          err = "Please fill in every field.";
+        } else if (user.length < 3 || user.includes(" ")) {
+          err = "Username must be 3+ characters with no spaces.";
+        } else if (rawPw.length < 6) {
+          err = "Password must be at least 6 characters.";
+        } else if (rawPw !== rawPw2) {
+          err = "Passwords do not match.";
+        } else if (!registerUser(name, user, rawPw)) {
+          err = "That username is already taken.";
+        }
+
+        if (err) {
+          return setErr(err);
+        }
+
+        state.mode = "login";
+        state.inlineSuccess = "Account created! You can now log in.";
+        showToast("Account created! You can now log in.", false);
+        render();
+      });
+    }
+
+    // =========================================================================
+    // Render Authenticated Views (Top Bar, Bottom Nav, & 4 Tabs)
+    // =========================================================================
+    function renderApp() {
+      const root = document.getElementById("appRoot");
+      const firstName = (state.user?.name || "Student").trim().split(/\s+/)[0];
+      const d = state.data;
+
+      const navItems = [
+        ["dash", "Dashboard", "⌂"],
+        ["calc", "Grade calculator", "▦"],
+        ["pred", "Grade predictor", "%"],
+        ["ana", "Performance analyzer", "★"]
+      ];
+
+      let bodyHtml = "";
+
+      if (state.tab === "dash") {
+        bodyHtml = `
+          <div class="font-georgia" style="font-size:24px;font-weight:700;color:#111111;margin-top:6px;">
+            Good day, ${escapeHtml(firstName)}!
+          </div>
+          <div class="font-georgia" style="font-size:14px;color:#111111;margin-top:4px;margin-bottom:14px;">
+            Here is the overview of your last activity.
+          </div>
+
+          <!-- 3 Stat Boxes -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <div class="stat-card">
+              <div class="font-georgia" style="font-size:10.5px;color:#555B61;line-height:1.25;">
+                Computed General Average
+              </div>
+              <div class="font-helvetica" style="font-size:18px;font-weight:700;color:${COLORS.NAVY};margin-top:16px;text-align:center;">
+                ${fmt(avg(d))}
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="font-georgia" style="font-size:10.5px;color:#555B61;line-height:1.25;">
+                Target grade for 1st term
+              </div>
+              <div class="font-helvetica" style="font-size:18px;font-weight:700;color:${COLORS.NAVY};margin-top:16px;text-align:center;">
+                ${fmt(d.target)}
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="font-georgia" style="font-size:10.5px;color:#555B61;line-height:1.25;">
+                Predicted needed grade for the final term
+              </div>
+              <div class="font-helvetica" style="font-size:18px;font-weight:700;color:${COLORS.NAVY};margin-top:16px;text-align:center;">
+                ${ntxt(d)}
+              </div>
+            </div>
+          </div>
+
+          <div class="font-georgia" style="font-size:13px;font-weight:700;font-style:italic;color:#111111;margin-top:20px;margin-bottom:8px;">
+            ${escapeHtml(SUB)}
+          </div>
+
+          <!-- 3 Tool Cards -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${TOOLS.map(
+              ([key, title, desc, glyph]) => `
+                <div class="tool-card">
+                  <div class="tile-badge">${glyph}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div class="font-helvetica" style="font-size:14px;font-weight:700;color:${COLORS.NAVY};">
+                      ${escapeHtml(title)}
+                    </div>
+                    <div class="font-georgia" style="font-size:10.5px;color:#111111;line-height:1.35;margin-top:3px;">
+                      ${escapeHtml(desc)}
+                    </div>
+                  </div>
+                  <button type="button" class="go-btn" data-go-tab="${key}">GO</button>
+                </div>
+              `
+            ).join("")}
+          </div>
+        `;
+      } else if (state.tab === "calc") {
+        const currentAvg = avg(d);
+        const totalWeight = COMP.reduce((sum, [, w]) => sum + w, 0);
+
+        bodyHtml = `
+          <div class="font-georgia" style="font-size:20px;font-weight:700;font-style:italic;color:${COLORS.NAVY};margin-top:6px;">
+            GRADE CALCULATOR
+          </div>
+          <div class="font-georgia" style="font-size:12px;font-weight:700;font-style:italic;color:#111111;margin-top:2px;margin-bottom:12px;">
+            ${escapeHtml(SUB)}
+          </div>
+
+          <div style="background-color:${COLORS.STAT};border:1.5px solid ${COLORS.LINE};border-radius:16px;padding:12px 10px;">
+            <div style="display:grid;grid-template-columns:1.6fr 0.7fr 0.9fr 0.9fr 1fr;gap:6px;align-items:center;margin-bottom:6px;" class="font-georgia">
+              <div style="font-size:10px;font-weight:700;color:#555B61;">Component</div>
+              <div style="font-size:10px;font-weight:700;color:#555B61;text-align:center;">Weight</div>
+              <div style="font-size:10px;font-weight:700;color:#555B61;text-align:center;">Score</div>
+              <div style="font-size:10px;font-weight:700;color:#555B61;text-align:center;">Total</div>
+              <div style="font-size:10px;font-weight:700;color:#555B61;text-align:center;">Grade</div>
+            </div>
+
+            ${COMP.map(([compName, weight], idx) => {
+              const row = d.rows[idx];
+              const isOver = Number(row[0]) > Number(row[1]);
+              return `
+                <div style="display:grid;grid-template-columns:1.6fr 0.7fr 0.9fr 0.9fr 1fr;gap:6px;align-items:center;padding:7px 0;border-top:1px solid rgba(42,47,158,0.12);">
+                  <div class="font-georgia" style="font-size:11.5px;font-weight:700;color:#111111;line-height:1.25;">
+                    ${escapeHtml(compName)}
+                  </div>
+                  <div class="font-georgia" style="font-size:11.5px;font-weight:700;color:${COLORS.NAVY};text-align:center;">
+                    ${weight}%
+                  </div>
+                  <div style="text-align:center;">
+                    <input type="number" step="any" min="0" class="num-input calc-score" data-idx="${idx}" value="${escapeHtml(row[0])}" aria-label="${escapeHtml(compName)} Score" />
+                  </div>
+                  <div style="text-align:center;">
+                    <input type="number" step="any" min="0" class="num-input calc-total" data-idx="${idx}" value="${escapeHtml(row[1])}" aria-label="${escapeHtml(compName)} Total" />
+                  </div>
+                  <div id="calc_grade_${idx}" class="font-helvetica" style="font-size:11.5px;font-weight:700;color:${COLORS.NAVY};text-align:center;">
+                    ${fmt(pct(row))}${isOver ? ' <span title="Score exceeds total">⚠</span>' : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+
+            <div style="display:grid;grid-template-columns:1.6fr 0.7fr 2.8fr;gap:6px;align-items:center;padding-top:10px;margin-top:4px;border-top:1.5px solid rgba(42,47,158,0.22);" class="font-georgia">
+              <div style="font-size:12px;font-weight:700;color:#111111;">TOTAL</div>
+              <div style="font-size:12px;font-weight:700;color:${COLORS.NAVY};text-align:center;">${totalWeight}%</div>
+              <div></div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="font-georgia" style="font-size:12px;color:#111111;">Computed General Average</div>
+            <div id="calc_avg_val" class="font-helvetica" style="font-size:30px;font-weight:700;color:${COLORS.NAVY};margin:4px 0;">
+              ${fmt(currentAvg)}
+            </div>
+            <div id="calc_rem_val" class="font-georgia" style="font-size:11.5px;color:#111111;">
+              ${rem(currentAvg)}
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:center;margin-top:6px;">
+            <button type="button" id="clearAllCalcBtn" class="font-courier" style="background-color:${COLORS.TOOL};color:${COLORS.NAVY};border:1.5px solid #111111;border-radius:999px;padding:8px 20px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #111111;">
+              CLEAR ALL
+            </button>
+          </div>
+        `;
+      } else if (state.tab === "pred") {
+        const currentAvg = avg(d);
+        const neededVal = need(d);
+        const helperMsg =
+          neededVal > 100
+            ? "Not reachable even with a perfect final score. Try a lower target."
+            : neededVal <= 0
+              ? "Your target is already secured."
+              : `You need at least ${fmt(neededVal)} in the final term to reach ${fmt(d.target)} overall.`;
+
+        bodyHtml = `
+          <div class="font-georgia" style="font-size:20px;font-weight:700;font-style:italic;color:${COLORS.NAVY};margin-top:6px;">
+            GRADE PREDICTOR
+          </div>
+          <div class="font-georgia" style="font-size:12px;font-weight:700;font-style:italic;color:#111111;margin-top:2px;margin-bottom:12px;">
+            ${escapeHtml(SUB)}
+          </div>
+
+          <div style="background-color:${COLORS.STAT};border:1.5px solid ${COLORS.LINE};border-radius:16px;padding:12px 14px;margin-bottom:12px;">
+            <div class="font-georgia" style="font-size:13px;font-weight:700;color:#111111;">Computed General Average</div>
+            <div id="pred_avg_val" class="font-helvetica" style="font-size:22px;font-weight:700;color:${COLORS.NAVY};margin-top:4px;">
+              ${fmt(currentAvg)}
+            </div>
+          </div>
+
+          <div style="background-color:${COLORS.STAT};border:1.5px solid ${COLORS.LINE};border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <label for="pred_target" class="font-georgia" style="font-size:12px;color:#111111;">
+                Target grade for 1st term (%)
+              </label>
+              <input id="pred_target" type="number" step="any" min="0" max="100" class="num-input" value="${escapeHtml(d.target)}" />
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <label for="pred_wf" class="font-georgia" style="font-size:12px;color:#111111;">
+                Weight of the final term (%)
+              </label>
+              <input id="pred_wf" type="number" step="any" min="1" max="99" class="num-input" value="${escapeHtml(d.wf)}" />
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="font-georgia" style="font-size:12px;color:#111111;">Predicted needed grade for the final term</div>
+            <div id="pred_need_val" class="font-helvetica" style="font-size:30px;font-weight:700;color:${COLORS.NAVY};margin:4px 0;">
+              ${ntxt(d)}
+            </div>
+            <div id="pred_msg_val" class="font-georgia" style="font-size:11px;color:#111111;line-height:1.35;">
+              ${escapeHtml(helperMsg)}
+            </div>
+          </div>
+
+          <div class="font-georgia" style="font-size:10px;color:#555B61;text-align:center;">
+            needed = (target − average × (100 − weight)%) ÷ weight%
+          </div>
+        `;
+      } else if (state.tab === "ana") {
+        const p = d.rows.map((r) => pct(r));
+        const a = avg(d);
+        const hi = p.indexOf(Math.max(...p));
+        const lo = p.indexOf(Math.min(...p));
+        const standingStatus = a >= 75 ? "passing" : "below the 75% passing mark";
+        const focusNote =
+          a < 75 || p[lo] < 75
+            ? `Focus on improving ${COMP[lo][0]}.`
+            : "Keep up the consistent work.";
+
+        bodyHtml = `
+          <div class="font-georgia" style="font-size:20px;font-weight:700;font-style:italic;color:${COLORS.NAVY};margin-top:6px;">
+            PERFORMANCE ANALYZER
+          </div>
+          <div class="font-georgia" style="font-size:12px;font-weight:700;font-style:italic;color:#111111;margin-top:2px;margin-bottom:12px;">
+            ${escapeHtml(SUB)}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${COMP.map(([compName], idx) => {
+              const v = p[idx];
+              const barColor = v >= 85 ? "#1E8E3E" : v >= 75 ? "#C77700" : "#C62828";
+              const barWidth = Math.max(v, 1);
+              return `
+                <div style="background-color:${COLORS.STAT};border:1.5px solid ${COLORS.LINE};border-radius:16px;padding:12px 14px;">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+                    <span class="font-georgia" style="font-size:13px;font-weight:700;color:#111111;">${escapeHtml(compName)}</span>
+                    <span class="font-helvetica" style="font-size:11px;color:#111111;">${fmt(v)} · ${rem(v)}</span>
+                  </div>
+                  <div style="background-color:${COLORS.BG};height:14px;border-radius:4px;margin-top:8px;overflow:hidden;position:relative;">
+                    <div style="background-color:${barColor};height:100%;width:${barWidth}%;transition:width 0.2s ease;"></div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="result-box">
+            <div class="font-georgia" style="font-size:12px;color:#111111;">Overall standing</div>
+            <div class="font-helvetica" style="font-size:30px;font-weight:700;color:${COLORS.NAVY};margin:4px 0;">
+              ${fmt(a)}
+            </div>
+            <div class="font-georgia" style="font-size:11.5px;color:#111111;">
+              ${rem(a)} – ${standingStatus}
+            </div>
+          </div>
+
+          <div class="font-georgia" style="font-size:11px;color:#111111;line-height:1.45;margin-top:4px;">
+            Strongest: ${escapeHtml(COMP[hi][0])} (${fmt(p[hi])}). Weakest: ${escapeHtml(COMP[lo][0])} (${fmt(p[lo])}). ${escapeHtml(focusNote)}
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="mobile-column">
+          <!-- Top Bar -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px 6px 20px;">
+            <button type="button" id="signOutBtn" class="font-georgia" style="background:none;border:none;color:${COLORS.RED};font-size:14px;cursor:pointer;padding:4px 0;">
+              ⎋ Sign Out
+            </button>
+            <div class="font-helvetica" style="font-size:20px;font-weight:700;color:${COLORS.BLUE};">
+              SMART
+            </div>
+          </div>
+
+          <!-- Main Content -->
+          <div style="padding:4px 20px 14px 20px;">
+            ${bodyHtml}
+          </div>
+
+          <!-- Bottom Navigation Bar -->
+          <nav class="bottom-nav" aria-label="Primary Navigation">
+            ${navItems
+              .map(
+                ([k, label, glyph]) => `
+                  <div class="nav-tab ${state.tab === k ? "active" : ""}" data-nav-tab="${k}">
+                    <div style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:${COLORS.GOLD};line-height:1.1;">
+                      ${glyph}
+                    </div>
+                    <div class="font-helvetica" style="font-size:9px;color:#111111;text-align:center;line-height:1.15;margin-top:2px;">
+                      ${escapeHtml(label)}
+                    </div>
+                  </div>
+                `
+              )
+              .join("")}
+          </nav>
+        </div>
+      `;
+
+      // Bind top bar & navigation
+      document.getElementById("signOutBtn").addEventListener("click", () => {
+        state.user = null;
+        state.data = null;
+        state.mode = "login";
+        state.inlineError = "";
+        state.inlineSuccess = "";
+        localStorage.removeItem(SESSION_KEY);
+        render();
+      });
+
+      document.querySelectorAll("[data-nav-tab]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.tab = el.getAttribute("data-nav-tab");
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-go-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.getAttribute("data-go-tab");
+          render();
+        });
+      });
+
+      // Bind Grade Calculator live updates
+      if (state.tab === "calc") {
+        const updateCalcLive = () => {
+          saveUserGrades(state.user.user, state.data);
+          COMP.forEach((_, idx) => {
+            const r = state.data.rows[idx];
+            const gEl = document.getElementById(`calc_grade_${idx}`);
+            if (gEl) {
+              const over = Number(r[0]) > Number(r[1]);
+              gEl.innerHTML = `${fmt(pct(r))}${over ? ' <span title="Score exceeds total">⚠</span>' : ""}`;
+            }
+          });
+          const curAvg = avg(state.data);
+          const avgEl = document.getElementById("calc_avg_val");
+          const remEl = document.getElementById("calc_rem_val");
+          if (avgEl) avgEl.textContent = fmt(curAvg);
+          if (remEl) remEl.textContent = rem(curAvg);
+        };
+
+        document.querySelectorAll(".calc-score").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const idx = Number(inp.getAttribute("data-idx"));
+            const parsed = parseFloat(inp.value);
+            state.data.rows[idx][0] = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+            updateCalcLive();
+          });
+        });
+
+        document.querySelectorAll(".calc-total").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const idx = Number(inp.getAttribute("data-idx"));
+            const parsed = parseFloat(inp.value);
+            state.data.rows[idx][1] = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+            updateCalcLive();
+          });
+        });
+
+        document.getElementById("clearAllCalcBtn").addEventListener("click", () => {
+          state.data.rows = COMP.map(() => [0, 100]);
+          saveUserGrades(state.user.user, state.data);
+          render();
+        });
+      }
+
+      // Bind Grade Predictor live updates
+      if (state.tab === "pred") {
+        const updatePredLive = () => {
+          saveUserGrades(state.user.user, state.data);
+          const curAvg = avg(state.data);
+          const needed = need(state.data);
+          const avgEl = document.getElementById("pred_avg_val");
+          const needEl = document.getElementById("pred_need_val");
+          const msgEl = document.getElementById("pred_msg_val");
+
+          if (avgEl) avgEl.textContent = fmt(curAvg);
+          if (needEl) needEl.textContent = ntxt(state.data);
+          if (msgEl) {
+            if (needed > 100) {
+              msgEl.textContent = "Not reachable even with a perfect final score. Try a lower target.";
+            } else if (needed <= 0) {
+              msgEl.textContent = "Your target is already secured.";
+            } else {
+              msgEl.textContent = `You need at least ${fmt(needed)} in the final term to reach ${fmt(state.data.target)} overall.`;
+            }
+          }
+        };
+
+        document.getElementById("pred_target").addEventListener("input", (e) => {
+          const parsed = parseFloat(e.target.value);
+          const val = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+          state.data.target = Math.min(100, val);
+          updatePredLive();
+        });
+
+        document.getElementById("pred_wf").addEventListener("input", (e) => {
+          const parsed = parseFloat(e.target.value);
+          const val = Number.isNaN(parsed) ? 50 : Math.max(0, parsed);
+          state.data.wf = Math.min(99, Math.max(1, val || 50));
+          updatePredLive();
+        });
+      }
+    }
+
+    function render() {
+      try {
+        if (state.mode === "app" && state.user) {
+          renderApp();
+        } else {
+          renderAuth();
+        }
+      } catch (err) {
+        console.error("Render error:", err);
+        showToast("An unexpected display error occurred.", true);
+      }
+    }
+
+    // Restore saved session if present on load
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedSession = readJsonStorage(SESSION_KEY, null);
+      if (savedSession && savedSession.user && savedSession.name) {
+        state.user = savedSession;
+        state.data = loadUserGrades(savedSession.user);
+        state.mode = "app";
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
