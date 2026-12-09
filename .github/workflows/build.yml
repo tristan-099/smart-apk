@@ -14,12 +14,35 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
       - run: npm install
       - run: npx cap add android
       - name: Apply SMART app icon
         run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import os
+          src = Image.open("icon-512.png").convert("RGBA")
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          base = "android/app/src/main/res"
+          for k, v in sizes.items():
+              d = base + "/mipmap-" + k
+              os.makedirs(d, exist_ok=True)
+              a = src.resize((v, v), Image.LANCZOS)
+              a.save(d + "/ic_launcher.png")
+              a.save(d + "/ic_launcher_foreground.png")
+              big = src.resize((v * 4, v * 4), Image.LANCZOS)
+              m = Image.new("L", (v * 4, v * 4), 0)
+              ImageDraw.Draw(m).ellipse((0, 0, v * 4 - 1, v * 4 - 1), fill=255)
+              r = Image.new("RGBA", (v * 4, v * 4), (0, 0, 0, 0))
+              r.paste(big, (0, 0), m)
+              r.resize((v, v), Image.LANCZOS).save(d + "/ic_launcher_round.png")
+          PY
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          cp -r res-icons/* android/app/src/main/res/
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
